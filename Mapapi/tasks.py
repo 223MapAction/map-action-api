@@ -20,7 +20,7 @@ from Mapapi.models import (
     IN_VALIDATION, RESOLVED_DEFINITIVE, TAKEN, DECLARED,
     COLLAB_STATUS_ACCEPTED, COLLAB_STATUS_TERMINATED,
     IncidentOrgAssignment, ORG_ASSIGNMENT_PENDING, ORG_ASSIGNMENT_ACCEPTED,
-    ORG_ROLE_ADMIN, ANTI_GEL_DEADLINE_DAYS,
+    ORG_ROLE_ADMIN, ANTI_GEL_DEADLINE_DAYS, severity_from_impact_score,
 )
 from Mapapi.services.prediction_mapper import fill_prediction_from_model_response
 
@@ -134,6 +134,16 @@ def analyze_incident_with_model_task(self, prediction_id):
         result = response.json()
 
         fill_prediction_from_model_response(prediction, result)
+
+        # Dès qu'une prédiction IA est disponible, elle devient la source de vérité
+        # pour la sévérité catégorielle de l'incident (cf. severity_from_impact_score).
+        # Évite au dashboard de recalculer la gravité côté client incident par incident
+        # (N+1 vers /incident/<id>/prediction/, qui ralentissait fortement les widgets).
+        new_severity = severity_from_impact_score(prediction.global_impact_score)
+        if new_severity and incident.severity != new_severity:
+            incident.severity = new_severity
+            incident.save(update_fields=["severity"])
+
         return {"prediction_id": prediction.id, "status": prediction.status}
 
     except requests.exceptions.RequestException as exc:

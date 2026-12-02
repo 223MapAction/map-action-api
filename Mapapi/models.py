@@ -49,6 +49,26 @@ ANTI_GEL_DEADLINE_DAYS = {
     SEVERITY_LOW: 90,
 }
 
+
+def severity_from_impact_score(score):
+    """Convertit un `global_impact_score` (0-10, cf. Prediction) en sévérité catégorielle.
+
+    Échelle alignée avec `scoreVersNiveau()` côté frontend (src/utils/gravite.js) :
+    0-3 Faible, 4-6 Moyenne, 7-10 Élevée. Les deux doivent rester synchronisées.
+    Retourne None si `score` n'est pas exploitable (pas de prédiction encore reçue).
+    """
+    if score is None:
+        return None
+    try:
+        value = float(score)
+    except (TypeError, ValueError):
+        return None
+    if value >= 7:
+        return SEVERITY_HIGH
+    if value >= 4:
+        return SEVERITY_MEDIUM
+    return SEVERITY_LOW
+
 USER_TYPES = (
     (ADMIN, ADMIN),
     (VISITOR, VISITOR),
@@ -694,6 +714,15 @@ class Incident(UUIDModel):
         null=True, blank=True,
         help_text="Motif de refus de la résolution par le Super Admin."
     )
+
+    class Meta:
+        indexes = [
+            # `visible_incidents_qs` filtre is_deleted=False sur TOUTES les listes,
+            # puis trie par -created_at : couvre le filtre ET le tri en un seul index.
+            models.Index(fields=['is_deleted', '-created_at'], name='incident_isdel_created_idx'),
+            models.Index(fields=['etat'], name='incident_etat_idx'),
+            models.Index(fields=['severity'], name='incident_severity_idx'),
+        ]
 
     def __str__(self):
         return self.zone + ' '
