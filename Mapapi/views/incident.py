@@ -80,6 +80,35 @@ def visible_incidents_qs(base_qs, user):
     )
 
 
+# Fenêtres de date reconnues par `filter_type` (cf. `apply_date_filter`), partagées
+# par /incident/ et /incident-filter/ pour garder un seul comportement de filtre.
+DATE_FILTER_TYPES = (
+    'today', 'yesterday', 'last_7_days', 'last_30_days', 'this_month', 'last_month', 'custom_range',
+)
+
+
+def apply_date_filter(queryset, filter_type, custom_start=None, custom_end=None):
+    """Filtre `queryset` sur `created_at` selon `filter_type` (today/yesterday/
+    last_7_days/last_30_days/this_month/last_month/custom_range). `custom_range`
+    exige `custom_start`/`custom_end` (YYYY-MM-DD) ; sans eux il est ignoré."""
+    if filter_type == 'today':
+        return queryset.filter(created_at__date=timezone.now().date())
+    if filter_type == 'yesterday':
+        return queryset.filter(created_at__date=timezone.now().date() - timedelta(days=1))
+    if filter_type == 'last_7_days':
+        return queryset.filter(created_at__date__gte=timezone.now().date() - timedelta(days=7))
+    if filter_type == 'last_30_days':
+        return queryset.filter(created_at__date__gte=timezone.now().date() - timedelta(days=30))
+    if filter_type == 'this_month':
+        return queryset.filter(created_at__month=timezone.now().month)
+    if filter_type == 'last_month':
+        last_month = timezone.now().month - 1 or 12
+        return queryset.filter(created_at__month=last_month)
+    if filter_type == 'custom_range' and custom_start and custom_end:
+        return queryset.filter(created_at__date__range=[custom_start, custom_end])
+    return queryset
+
+
 # Correspondance code pays (front / `intervention_country`) -> noms géocodés
 # possibles (`Prediction.country`), en formes NON accentuées : comparées via
 # __unaccent__iexact (donc « Sénégal » ↔ « Senegal », « Guinée » ↔ « Guinee »/
@@ -406,6 +435,22 @@ def _auto_take_in_charge_if_field_agent(incident, reporter):
                              description="Numéro de page."),
             OpenApiParameter('page_size', OpenApiTypes.INT, OpenApiParameter.QUERY,
                              description="Taille de page."),
+            OpenApiParameter('search', OpenApiTypes.STR, OpenApiParameter.QUERY, required=False,
+                             description="Recherche (titre/description/zone, insensible aux accents)."),
+            OpenApiParameter('etat', OpenApiTypes.STR, OpenApiParameter.QUERY, required=False,
+                             description="Filtre sur le statut."),
+            OpenApiParameter('severity', OpenApiTypes.STR, OpenApiParameter.QUERY, required=False,
+                             description="Filtre sur la sévérité (high/medium/low)."),
+            OpenApiParameter(
+                'filter_type', OpenApiTypes.STR, OpenApiParameter.QUERY, required=False,
+                enum=list(DATE_FILTER_TYPES),
+                description="Fenêtre de date sur created_at (même sémantique que "
+                            "/incident-filter/). `custom_range` exige `custom_start` et `custom_end`.",
+            ),
+            OpenApiParameter('custom_start', OpenApiTypes.DATE, OpenApiParameter.QUERY,
+                             required=False, description="Début (YYYY-MM-DD) si filter_type=custom_range."),
+            OpenApiParameter('custom_end', OpenApiTypes.DATE, OpenApiParameter.QUERY,
+                             required=False, description="Fin (YYYY-MM-DD) si filter_type=custom_range."),
         ],
         responses={200: IncidentGetSerializer(many=True)},
     ),
@@ -467,6 +512,11 @@ class IncidentAPIListView(generics.CreateAPIView):
         severity = p.get('severity')
         if severity:
             items = items.filter(severity=severity)
+        # Fenêtre de date (Aujourd'hui/Hier/7 derniers jours/Plage personnalisée…),
+        # même sémantique que /incident-filter/ (cf. apply_date_filter).
+        items = apply_date_filter(
+            items, p.get('filter_type'), p.get('custom_start'), p.get('custom_end'),
+        )
         paginator = IncidentPagination()
         result_page = paginator.paginate_queryset(items, request)
         # context={'request'} : nécessaire pour le champ `my_collaboration`
@@ -1361,8 +1411,7 @@ class IncidentResolvedAPIListView(generics.ListAPIView):
         ),
         OpenApiParameter(
             'filter_type', OpenApiTypes.STR, OpenApiParameter.QUERY, required=False,
-            enum=['today', 'yesterday', 'last_7_days', 'last_30_days',
-                  'this_month', 'last_month', 'custom_range'],
+            enum=list(DATE_FILTER_TYPES),
             description="Fenêtre de date sur created_at. `custom_range` exige "
                         "`custom_start` et `custom_end`.",
         ),
@@ -1414,21 +1463,7 @@ class IncidentFilterView(APIView):
             incidents = incidents.exclude(etat__in=resolved_states)
         # scope all/tous : aucun filtre
 
-        if filter_type == 'today':
-            incidents = incidents.filter(created_at__date=timezone.now().date())
-        elif filter_type == 'yesterday':
-            incidents = incidents.filter(created_at__date=timezone.now().date() - timedelta(days=1))
-        elif filter_type == 'last_7_days':
-            incidents = incidents.filter(created_at__date__gte=timezone.now().date() - timedelta(days=7))
-        elif filter_type == 'last_30_days':
-            incidents = incidents.filter(created_at__date__gte=timezone.now().date() - timedelta(days=30))
-        elif filter_type == 'this_month':
-            incidents = incidents.filter(created_at__month=timezone.now().month)
-        elif filter_type == 'last_month':
-            last_month = timezone.now().month - 1 or 12
-            incidents = incidents.filter(created_at__month=last_month)
-        elif filter_type == 'custom_range' and custom_start and custom_end:
-            incidents = incidents.filter(created_at__date__range=[custom_start, custom_end])
+        incidents = apply_date_filter(incidents, filter_type, custom_start, custom_end)
 
         # --- Filtre pays (optionnel) ---
         # Le front envoie un code pays (`intervention_country` : mali, senegal,
