@@ -18,6 +18,11 @@ django-cors-headers==4.3.0
 httpx==0.26.0
 daphne==4.1.0
 celery==5.3.6
+# Épinglé : kombu (dépendance transitive de celery, non pinnée par celery
+# lui-même) atteint 5.7.0 et exige redis-py >= 6.1.0 pour son transport Redis
+# ("kombu.exceptions.VersionMismatch"), incompatible avec redis==5.0.8 ci-dessous
+# (figé pour channels-redis). kombu==5.6.2 n'exige que redis-py >= 3.2.
+kombu==5.6.2
 sentry-sdk[celery,django]==2.68.0
 django-http-exceptions==1.4.0
 drf-spectacular==0.27.1
