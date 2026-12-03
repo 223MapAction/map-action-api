@@ -354,7 +354,12 @@ def notify_citizen_on_incident_status_change(sender, instance, created, **kwargs
         logger.warning("notification changement d'état incident échouée: %s", exc)
 
     from .tasks import send_push_notification_task
-    send_push_notification_task.delay(
-        str(citizen.id), NOTIF_TYPE_TITLES[notif_type], message,
-        data={"incident_id": str(instance.id)},
-    )
+    try:
+        send_push_notification_task.delay(
+            str(citizen.id), NOTIF_TYPE_TITLES[notif_type], message,
+            data={"incident_id": str(instance.id)},
+        )
+    except Exception as exc:  # ne jamais casser le changement d'état de l'incident
+        logger.warning(
+            "envoi de la notification push (incident %s) échoué: %s", instance.id, exc
+        )

@@ -332,7 +332,7 @@ class IncidentAPIView(generics.CreateAPIView):
             item = base.get(pk=id)
         except Incident.DoesNotExist:
             return Response(status=404)
-        serializer = IncidentSerializer(item, data=request.data)
+        serializer = IncidentSerializer(item, data=request.data, context={'request': request})
         if serializer.is_valid():
             serializer.save()
             if request.data['etat'] and request.data['etat'] == 'resolved':
@@ -705,6 +705,7 @@ class OrgIncidentsView(generics.ListAPIView):
             Incident.objects
             .select_related('user_id', 'category_id', 'taken_by__organisation_member')
             .prefetch_related(
+                'category_ids',
                 'org_assignments__organisation',
                 'collaboration_set__user__organisation_member',
             )
@@ -2170,7 +2171,10 @@ class TakeInChargeView(APIView):
 )
 class CloseIncidentView(APIView):
     """POST /incidents/<incident_id>/close/"""
-    permission_classes = [IsAuthenticated, IsOrgAdmin, IsIncidentLeader]
+    # Org admin doit en plus être leader de CET incident ; le Super Admin
+    # (plateforme) passe toujours (cf. IsIncidentLeader, qui le laisse déjà
+    # passer — IsOrgAdmin seul l'exclurait sinon : web_role='super_admin' != 'org_admin').
+    permission_classes = [IsAuthenticated, (IsSuperAdmin | IsOrgAdmin), IsIncidentLeader]
 
     def post(self, request, incident_id):
         try:
@@ -2184,28 +2188,30 @@ class CloseIncidentView(APIView):
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Dates de résolution obligatoires
         resolution_start = request.data.get('resolution_start_date')
         resolution_end = request.data.get('resolution_end_date')
+        is_admin = is_super_admin(request.user)
 
-        if not resolution_start or not resolution_end:
+        # Dates de résolution obligatoires, sauf pour le Super Admin.
+        if not is_admin and (not resolution_start or not resolution_end):
             return Response(
                 {"error": "resolution_start_date et resolution_end_date sont obligatoires."},
                 status=status.HTTP_400_BAD_REQUEST,
             )
 
-        # Vérifier que toutes les tâches sont terminées
-        open_tasks = incident.tasks.exclude(state__in=[TASK_DONE, TASK_FAILED])
-        if open_tasks.exists():
-            return Response(
-                {"error": f"Impossible de clôturer : {open_tasks.count()} tâche(s) non terminée(s)."},
-                status=status.HTTP_400_BAD_REQUEST,
-            )
+        # Vérifier que toutes les tâches sont terminées, sauf pour le Super Admin.
+        if not is_admin:
+            open_tasks = incident.tasks.exclude(state__in=[TASK_DONE, TASK_FAILED])
+            if open_tasks.exists():
+                return Response(
+                    {"error": f"Impossible de clôturer : {open_tasks.count()} tâche(s) non terminée(s)."},
+                    status=status.HTTP_400_BAD_REQUEST,
+                )
 
         # Clôturer
         incident.etat = RESOLVED
-        incident.resolution_start_date = resolution_start
-        incident.resolution_end_date = resolution_end
+        incident.resolution_start_date = resolution_start or None
+        incident.resolution_end_date = resolution_end or None
         incident.save()
         serializer = IncidentSerializer(incident)
         return Response(serializer.data, status=status.HTTP_200_OK)
