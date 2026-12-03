@@ -705,6 +705,7 @@ class OrgIncidentsView(generics.ListAPIView):
             Incident.objects
             .select_related('user_id', 'category_id', 'taken_by__organisation_member')
             .prefetch_related(
+                'category_ids',
                 'org_assignments__organisation',
                 'collaboration_set__user__organisation_member',
             )
