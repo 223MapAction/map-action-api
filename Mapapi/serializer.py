@@ -13,6 +13,7 @@ from drf_spectacular.types import OpenApiTypes
 import base64
 import uuid as _uuid
 from django.core.files.base import ContentFile
+from .roles import is_super_admin
 
 
 class AvatarField(serializers.ImageField):
@@ -309,7 +310,17 @@ class IncidentSerializer(IncidentActingOrgsMixin, ModelSerializer):
         Un incident ne peut passer à l'état RESOLVED que si :
           - `resolution_start_date` ET `resolution_end_date` sont renseignées ;
           - toutes les tâches associées sont à l'état 'done'.
+
+        Le Super Admin est exempté : il peut clôturer (ou modifier un incident déjà
+        clôturé) sans ces prérequis. Nécessaire aussi pour corriger les incidents
+        passés à `resolved` avant l'ajout de cette règle (ex. zone Ménaka), bloqués
+        sinon sur TOUTE modification tant que les dates manquantes ne sont pas
+        renseignées (cf. `new_etat` retombe sur l'etat courant quand `etat` n'est
+        pas dans le payload).
         """
+        request = self.context.get('request')
+        if is_super_admin(getattr(request, 'user', None)):
+            return data
         # on prend la nouvelle valeur d'etat si elle est fournie, sinon l'actuelle
         new_etat = data.get('etat', getattr(self.instance, 'etat', None))
         if new_etat == RESOLVED:
