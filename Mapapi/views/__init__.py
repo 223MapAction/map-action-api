@@ -24,6 +24,7 @@ from .overpass import *  # noqa: F401,F403
 from .collaboration import *  # noqa: F401,F403
 from .prediction import *  # noqa: F401,F403
 from .notification import *  # noqa: F401,F403
+from .notification_broadcast import *  # noqa: F401,F403
 from .misc import *  # noqa: F401,F403
 from .task import *  # noqa: F401,F403
 from .partner_suggestion import *  # noqa: F401,F403

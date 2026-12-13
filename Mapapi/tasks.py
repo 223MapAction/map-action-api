@@ -472,3 +472,64 @@ def send_push_notification_task(user_id, title, body, data=None):
         user.save(update_fields=['fcm_token'])
     except FirebaseError:
         logger.exception("Erreur du fournisseur FCM pendant l'envoi push")
+
+
+# Limite de jetons par appel « multicast » imposée par Firebase.
+FCM_MULTICAST_LIMIT = 500
+
+
+@shared_task
+def send_broadcast_push_task(broadcast_id):
+    """Push d'une annonce manuelle (NotificationBroadcast) à ses destinataires.
+
+    Les notifications sont déjà créées en base (écran « Notifications ») : ce
+    push n'est qu'une alerte en plus. Sans Firebase configuré, rien n'est
+    envoyé et l'annonce reste consultable dans l'application.
+    """
+    import firebase_admin
+    from firebase_admin import messaging
+    from firebase_admin.exceptions import FirebaseError
+    from Mapapi.models import NotificationBroadcast
+    from Mapapi.services.notification_broadcast import ANNOUNCEMENT_TYPE, resolve_recipients
+
+    if not firebase_admin._apps:
+        logger.info("Push d'annonce ignoré : Firebase n'est pas configuré")
+        return
+
+    try:
+        broadcast = NotificationBroadcast.objects.get(pk=broadcast_id)
+    except NotificationBroadcast.DoesNotExist:
+        logger.warning("Push d'annonce ignoré : annonce introuvable")
+        return
+
+    tokens = list(
+        resolve_recipients(broadcast.target, broadcast.target_value)
+        .exclude(fcm_token__isnull=True).exclude(fcm_token='')
+        .values_list('fcm_token', flat=True)
+    )
+    data = {"type": ANNOUNCEMENT_TYPE, "broadcast_id": str(broadcast.id)}
+    sent = 0
+    invalid_tokens = []
+    for start in range(0, len(tokens), FCM_MULTICAST_LIMIT):
+        batch = tokens[start:start + FCM_MULTICAST_LIMIT]
+        message = messaging.MulticastMessage(
+            notification=messaging.Notification(title=broadcast.title, body=broadcast.message),
+            data=data,
+            tokens=batch,
+        )
+        try:
+            response = messaging.send_each_for_multicast(message)
+        except FirebaseError:
+            logger.exception("Erreur du fournisseur FCM pendant le push d'une annonce")
+            continue
+        sent += response.success_count
+        for token, result in zip(batch, response.responses):
+            if not result.success and isinstance(
+                result.exception, (messaging.UnregisteredError, messaging.SenderIdMismatchError)
+            ):
+                invalid_tokens.append(token)
+
+    if invalid_tokens:
+        User.objects.filter(fcm_token__in=invalid_tokens).update(fcm_token=None)
+    logger.info("Push d'annonce : %s envoyés sur %s jetons, %s jetons invalides retirés",
+                sent, len(tokens), len(invalid_tokens))

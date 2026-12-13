@@ -1145,6 +1145,8 @@ NOTIF_TYPE_TITLES = {
     'incident_assignment': 'Incident assigné',
     'incident_taken_into_account': 'Incident pris en compte',
     'incident_resolved': 'Incident résolu',
+    # Message envoyé à la main par un super administrateur (NotificationBroadcast).
+    'announcement': 'Annonce Map Action',
 }
 
 
@@ -1154,6 +1156,8 @@ class Notification(UUIDModel):
     # Catégorie de la notification (pour titre/icône côté front, plus de titre en
     # dur). cf. NOTIF_TYPE_TITLES pour le libellé FR par défaut.
     notif_type = models.CharField(max_length=40, blank=True, default='')
+    # Titre libre, prioritaire sur le titre du type (annonces envoyées à la main).
+    custom_title = models.CharField(max_length=120, blank=True, default='')
     created_at = models.DateTimeField(auto_now_add=True)
     read = models.BooleanField(default=False)
     # Rendu nullable (Phase 4 — Feature 3 « Signaler à mon Admin ») : une
@@ -1167,8 +1171,8 @@ class Notification(UUIDModel):
 
     @property
     def title(self):
-        """Titre FR par défaut selon le type (le front peut le surcharger)."""
-        return NOTIF_TYPE_TITLES.get(self.notif_type, 'Notification')
+        """Titre libre s'il existe, sinon titre FR par défaut selon le type."""
+        return self.custom_title or NOTIF_TYPE_TITLES.get(self.notif_type, 'Notification')
 
     def redirect_link(self):
         """Cible de redirection au clic sur la notification (ou None).
@@ -1401,3 +1405,43 @@ class IVRInteraction(UUIDModel):
     
     def __str__(self):
         return f"{self.ivr_call.call_sid} - {self.step}"  
+
+
+# --- Annonces envoyées à la main (notifications manuelles) ---------------------
+BROADCAST_ALL_CITIZENS = 'all_citizens'
+BROADCAST_ZONE = 'zone'
+BROADCAST_FIELD_AGENTS = 'field_agents'
+BROADCAST_USER = 'user'
+BROADCAST_TARGETS = (
+    (BROADCAST_ALL_CITIZENS, 'Tous les citoyens'),
+    (BROADCAST_ZONE, 'Une zone'),
+    (BROADCAST_FIELD_AGENTS, 'Les agents de terrain'),
+    (BROADCAST_USER, 'Une personne'),
+)
+
+
+class NotificationBroadcast(UUIDModel):
+    """Historique des annonces envoyées à la main par un super administrateur.
+
+    Chaque envoi crée une Notification par destinataire (visible dans l'écran
+    « Notifications » de l'application, même sans Firebase) et, si Firebase
+    est configuré, un push sur les téléphones qui ont un jeton FCM.
+    """
+    sender = models.ForeignKey(User, on_delete=models.SET_NULL, null=True,
+                               related_name='notification_broadcasts')
+    title = models.CharField(max_length=120)
+    message = models.CharField(max_length=255)
+    target = models.CharField(max_length=20, choices=BROADCAST_TARGETS)
+    # Zone (texte cherché dans la zone des incidents), id d'organisation
+    # (agents, vide = tous) ou id d'utilisateur, selon la cible.
+    target_value = models.CharField(max_length=255, blank=True, default='')
+    recipients_count = models.PositiveIntegerField(default=0)
+    push_count = models.PositiveIntegerField(default=0,
+                                             help_text="Destinataires ayant un jeton FCM au moment de l'envoi.")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.title} ({self.get_target_display()}, {self.recipients_count})"

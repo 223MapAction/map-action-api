@@ -4,7 +4,8 @@ from .models import (
     User, Organisation, Incident, Collaboration, DiscussionMessage,
     IncidentTask, PartnerSuggestion, Category, Indicateur, Zone,
     Message, ResponseMessage, Evenement, Communaute, Rapport,
-    Notification, FieldReport, IncidentAssignment, PasswordReset, PhoneOTP
+    Notification, FieldReport, IncidentAssignment, PasswordReset, PhoneOTP,
+    NotificationBroadcast,
 )
 
 
@@ -236,3 +237,18 @@ class PhoneOTPAdmin(admin.ModelAdmin):
     list_filter = ['created_at']
     search_fields = ['phone_number', 'otp_code']
     readonly_fields = ['created_at']
+
+
+@admin.register(NotificationBroadcast)
+class NotificationBroadcastAdmin(admin.ModelAdmin):
+    """Historique des annonces, en lecture seule : on envoie depuis le tableau de bord."""
+    list_display = ('created_at', 'title', 'target', 'target_value', 'recipients_count', 'push_count', 'sender')
+    list_filter = ('target',)
+    search_fields = ('title', 'message')
+    readonly_fields = [f.name for f in NotificationBroadcast._meta.fields]
+
+    def has_add_permission(self, request):
+        return False
+
+    def has_change_permission(self, request, obj=None):
+        return False
