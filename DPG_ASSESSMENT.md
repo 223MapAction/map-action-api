@@ -53,10 +53,10 @@ alternative through configuration only, with no change to the code:
 | Google sign-in (mobile) | Clerk | Optional. Without a key, the button is hidden and email/password sign-in remains. |
 | Push notifications | Firebase Cloud Messaging | `EXPO_PUBLIC_FIREBASE_ENABLED=false`. Notifications remain in the app's notification list, served by the API. |
 | SMS verification codes | Orange Mali SMS API | Optional. Without it, SMS verification is disabled. |
-| Voice reporting (IVR) | Twilio | Optional module. |
+| Voice reporting (IVR) | Twilio (not used in our deployment) | Optional module, disabled by default. |
 | Base maps | OpenStreetMap (default); Mapbox optional | MapLibre GL with a configurable, self-hostable tile server. |
 | File storage | Supabase Storage (open source) | Local disk by default (`USE_SUPABASE_STORAGE=false`). |
-| Error monitoring | Sentry | Optional; disabled when `SENTRY_DSN` is empty. |
+| Error monitoring | Sentry | Optional; disabled when `SENTRY_DSN` is empty. Personal data is removed before sending. |
 
 ## 5. Documentation
 
