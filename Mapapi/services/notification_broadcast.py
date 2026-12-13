@@ -108,7 +108,9 @@ def send_broadcast(sender, target, target_value, title, message):
     if broadcast.push_count:
         from Mapapi.tasks import send_broadcast_push_task
         try:
-            send_broadcast_push_task.delay(str(broadcast.id))
+            # retry=False : si la file de tâches est injoignable, on échoue
+            # vite au lieu de bloquer la page d'envoi.
+            send_broadcast_push_task.apply_async(args=[str(broadcast.id)], retry=False)
         except Exception as exc:  # le push est un bonus : l'annonce reste enregistrée
             logger.warning("programmation du push de l'annonce %s échouée: %s", broadcast.id, exc)
 

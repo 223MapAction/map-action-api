@@ -51,7 +51,7 @@ class BroadcastTestBase(TestCase):
         return self.client.post(reverse(name), data, format='json')
 
 
-@patch('Mapapi.tasks.send_broadcast_push_task.delay')
+@patch('Mapapi.tasks.send_broadcast_push_task.apply_async')
 class BroadcastSendTests(BroadcastTestBase):
     def test_tous_les_citoyens(self, mock_delay):
         response = self.post('notification-broadcasts', {
@@ -65,7 +65,7 @@ class BroadcastSendTests(BroadcastTestBase):
         self.assertEqual(set(notifs.values_list('user_id', flat=True)),
                          {self.citizen_bamako.id, self.citizen_kati.id})
         self.assertEqual(notifs.first().title, 'Alerte crue')
-        mock_delay.assert_called_once_with(response.data['id'])
+        mock_delay.assert_called_once_with(args=[response.data['id']], retry=False)
 
     def test_zone(self, mock_delay):
         response = self.post('notification-broadcasts', {
