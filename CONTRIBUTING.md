@@ -4,9 +4,9 @@ Thank you for considering contributing to Mapapi! We welcome contributions from 
 
 Contributions are welcome! Here are several ways you can contribute:
 
--   **[Report Issues](https://github.com/223MapAction/Mapapi/issues)**: Submit bugs found or log feature requests for the `Mapapi` project.
--   **[Submit Pull Requests](https://github.com/223MapAction/Mapapi/pulls)**: Review open PRs, and submit your own PRs.
--   **[Join the Discussions](https://github.com/223MapAction/Mapapi/discussions)**: Share your insights, provide feedback, or ask questions.
+-   **[Report Issues](https://github.com/223MapAction/map-action-api/issues)**: Submit bugs found or log feature requests for the `Mapapi` project.
+-   **[Submit Pull Requests](https://github.com/223MapAction/map-action-api/pulls)**: Review open PRs, and submit your own PRs.
+-   **[Join the Discussions](https://github.com/223MapAction/map-action-api/discussions)**: Share your insights, provide feedback, or ask questions.
 
 See our [Contribution Guidelines](https://github.com/223MapAction/.github/blob/main/CONTRIBUTING.md) for details on how to contribute.
 
@@ -15,7 +15,7 @@ See our [Contribution Guidelines](https://github.com/223MapAction/.github/blob/m
 1. **Fork the Repository**: Start by forking the repository to your GitHub account.
 2. **Clone the Repository**: Clone your forked repository to your local machine.
     ```bash
-    git clone https://github.com/223MapAction/Mapapi.git
+    git clone https://github.com/223MapAction/map-action-api.git
     ```
 3. **Set Up the Development Environment**: Follow the instructions in the `README.md` to set up your development environment.
 

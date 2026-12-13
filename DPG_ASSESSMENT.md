@@ -30,11 +30,11 @@ Model_deploy primarily contributes to the following Sustainable Development Goal
 
 **Status: Compliant**
 
-Model_deploy is released under the GNU General Public License v3.0 (GPL-3.0), which is an approved open license.
+Model_deploy is released under the GNU Affero General Public License v3.0 (AGPL-3.0), which is an approved open license.
 
 **Evidence**:
 
--   The LICENSE file in the root of our repository contains the full text of the GPL-3.0 license.
+-   The LICENSE file in the root of our repository contains the full text of the AGPL-3.0 license.
 -   The README.md file clearly states the project's license.
 
 **Areas for Improvement**:
@@ -84,7 +84,7 @@ Model_deploy provides comprehensive documentation covering various aspects of th
 **Evidence**:
 
 -   Detailed README.md file covering project overview, features, and setup instructions.
--   Developer documentation available at https://223mapaction.github.io/Model_deploy/
+-   Developer documentation available at https://223mapaction.github.io/map-action-ai-service/
 -   Inline code comments explaining complex logic.
 -   Clear contribution guidelines.
 

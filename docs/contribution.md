@@ -7,7 +7,7 @@ Thank you for considering contributing to Mapapi! We welcome contributions from 
 1. **Fork the Repository**: Start by forking the repository to your GitHub account.
 2. **Clone the Repository**: Clone your forked repository to your local machine.
     ```bash
-    git clone https://github.com/your-username/Mapapi.git
+    git clone https://github.com/your-username/map-action-api.git
     ```
 3. **Set Up the Development Environment**: Follow the instructions in the `installation.md` to set up your development environment.
 
