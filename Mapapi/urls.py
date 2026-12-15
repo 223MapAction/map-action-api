@@ -196,6 +196,10 @@ urlpatterns = [
     path('notifications/', NotificationViewSet.as_view({'get': 'list'}), name="notification"),
     path('notifications/mark-all-read/', NotificationViewSet.as_view({'post': 'mark_all_read'}), name="notification-mark-all-read"),
     path('notifications/<uuid:pk>/', NotificationViewSet.as_view({'get': 'retrieve', 'patch': 'partial_update'}), name="notification-detail"),
+    # Annonces envoyées à la main (super administrateur)
+    path('notifications/broadcasts/', NotificationBroadcastView.as_view(), name="notification-broadcasts"),
+    path('notifications/broadcasts/preview/', NotificationBroadcastPreviewView.as_view(), name="notification-broadcasts-preview"),
+    path('notifications/broadcasts/recipients/', NotificationBroadcastRecipientSearchView.as_view(), name="notification-broadcasts-recipients"),
     path('activity-feed/', ActivityFeedView.as_view(), name="activity-feed"),
     path('activity-feed/mark-seen/', ActivityFeedMarkSeenView.as_view(), name="activity-feed-mark-seen"),
     # FCM push notifications
