@@ -9,6 +9,7 @@ import pyotp
 from django.conf import settings
 from django.contrib.auth import authenticate
 from django.core.mail import EmailMultiAlternatives
+from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.decorators import method_decorator
@@ -1068,6 +1069,19 @@ class VerifyOTPView(APIView):
             400: OpenApiResponse(description="fcm_token manquant."),
         },
     ),
+    delete=extend_schema(
+        tags=['Utilisateurs & Profil'],
+        operation_id='users_delete_fcm_token',
+        summary="Retirer le token FCM de l'appareil (déconnexion)",
+        description="À appeler à la déconnexion : l'appareil ne reçoit plus les "
+                    "notifications push de ce compte. Si `fcm_token` est fourni, il "
+                    "n'est retiré que s'il correspond au jeton enregistré.",
+        request=inline_serializer(
+            name='DeleteFCMTokenRequest',
+            fields={'fcm_token': serializers.CharField(required=False)},
+        ),
+        responses={204: OpenApiResponse(description="Jeton retiré (ou déjà absent).")},
+    ),
 )
 class UpdateFCMTokenView(APIView):
     permission_classes = (IsAuthenticated,)
@@ -1077,8 +1091,13 @@ class UpdateFCMTokenView(APIView):
         if not fcm_token:
             return Response({"message": "fcm_token requis"}, status=status.HTTP_400_BAD_REQUEST)
 
-        request.user.fcm_token = fcm_token
-        request.user.save(update_fields=['fcm_token'])
+        # Un téléphone n'appartient qu'au dernier compte qui s'y est connecté :
+        # on retire ce jeton des autres comptes, sinon un téléphone prêté ou
+        # partagé continuerait de recevoir les alertes de l'ancien compte.
+        with transaction.atomic():
+            User.objects.filter(fcm_token=fcm_token).exclude(pk=request.user.pk).update(fcm_token=None)
+            request.user.fcm_token = fcm_token
+            request.user.save(update_fields=['fcm_token'])
         return Response({"status": "success", "message": "Token FCM enregistré"}, status=status.HTTP_200_OK)
 
     def post(self, request, *args, **kwargs):
@@ -1086,3 +1105,17 @@ class UpdateFCMTokenView(APIView):
 
     def put(self, request, *args, **kwargs):
         return self._update(request)
+
+    def delete(self, request, *args, **kwargs):
+        """Déconnexion : le téléphone ne reçoit plus les alertes de ce compte.
+
+        Si l'application envoie son jeton, on ne l'efface que s'il est bien celui
+        enregistré : se déconnecter d'un ancien téléphone ne coupe pas les alertes
+        du téléphone utilisé aujourd'hui.
+        """
+        fcm_token = request.data.get('fcm_token')
+        user = request.user
+        if user.fcm_token and (not fcm_token or fcm_token == user.fcm_token):
+            user.fcm_token = None
+            user.save(update_fields=['fcm_token'])
+        return Response(status=status.HTTP_204_NO_CONTENT)

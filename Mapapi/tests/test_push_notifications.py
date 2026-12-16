@@ -164,3 +164,64 @@ class IncidentStatusChangePushTests(TestCase):
         self.incident.save()
 
         mock_delay.assert_not_called()
+
+
+class FCMTokenOwnershipTests(TestCase):
+    """Un téléphone ne reçoit que les alertes du dernier compte connecté."""
+
+    def setUp(self):
+        self.client = APIClient()
+        self.url = reverse('update-fcm-token')
+        self.agent = User.objects.create_user(
+            email='agent@test.com', password='testpass123',
+            first_name='Agent', last_name='Un', fcm_token='telephone-partage',
+        )
+        self.citizen = User.objects.create_user(
+            email='citoyen@test.com', password='testpass123',
+            first_name='Citoyen', last_name='Deux',
+        )
+
+    def test_token_moves_to_the_last_account(self):
+        self.client.force_authenticate(user=self.citizen)
+        response = self.client.post(self.url, {'fcm_token': 'telephone-partage'}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_200_OK)
+        self.agent.refresh_from_db()
+        self.citizen.refresh_from_db()
+        self.assertIsNone(self.agent.fcm_token)
+        self.assertEqual(self.citizen.fcm_token, 'telephone-partage')
+
+    def test_other_tokens_are_untouched(self):
+        self.client.force_authenticate(user=self.citizen)
+        self.client.post(self.url, {'fcm_token': 'autre-telephone'}, format='json')
+
+        self.agent.refresh_from_db()
+        self.assertEqual(self.agent.fcm_token, 'telephone-partage')
+
+    def test_logout_removes_token(self):
+        self.client.force_authenticate(user=self.agent)
+        response = self.client.delete(self.url, {'fcm_token': 'telephone-partage'}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.agent.refresh_from_db()
+        self.assertIsNone(self.agent.fcm_token)
+
+    def test_logout_without_token_removes_token(self):
+        self.client.force_authenticate(user=self.agent)
+        response = self.client.delete(self.url)
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.agent.refresh_from_db()
+        self.assertIsNone(self.agent.fcm_token)
+
+    def test_logout_from_old_phone_keeps_current_phone(self):
+        self.client.force_authenticate(user=self.agent)
+        response = self.client.delete(self.url, {'fcm_token': 'ancien-telephone'}, format='json')
+
+        self.assertEqual(response.status_code, status.HTTP_204_NO_CONTENT)
+        self.agent.refresh_from_db()
+        self.assertEqual(self.agent.fcm_token, 'telephone-partage')
+
+    def test_logout_requires_authentication(self):
+        response = self.client.delete(self.url)
+        self.assertEqual(response.status_code, status.HTTP_401_UNAUTHORIZED)
