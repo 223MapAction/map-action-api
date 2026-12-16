@@ -1,174 +1,126 @@
-# Digital Public Goods Standard Compliance Assessment
+# Digital Public Goods Standard — Self-assessment of Map Action
 
-## Overview
+Last updated: 13 December 2026.
 
-This document provides a detailed assessment of Model_deploy's compliance with the Digital Public Goods Standard. Our goal is to ensure that our project meets the criteria for being recognized as a Digital Public Good, contributing to sustainable development and creating a more equitable world.
+This document assesses **Map Action** against the nine indicators of the
+[Digital Public Goods Standard](https://digitalpublicgoods.net/standard/). It covers the whole platform, which
+is made of four repositories:
 
-## Detailed Assessment
+| Repository | Role |
+|---|---|
+| [map-action-api](https://github.com/223MapAction/map-action-api) | Back end: Django REST API, database, notifications |
+| [map-action-ai-service](https://github.com/223MapAction/map-action-ai-service) | Analysis service: photo classification, impact estimate, assistant |
+| [map-action-dashboard](https://github.com/223MapAction/map-action-dashboard) | Web dashboard for the organisations that handle incidents |
+| [map-action-mobile](https://github.com/223MapAction/map-action-mobile) | Mobile app for citizens and field agents |
 
-### 1. Relevance to Sustainable Development Goals
+Map Action lets citizens report environmental and water-related problems (illegal dumping, blocked drains,
+polluted water points, flooding…) with a photo and a location. Public services and partner organisations then
+receive, analyse and handle these reports.
 
-**Status: Compliant**
+## 1. Relevance to the Sustainable Development Goals
 
-Model_deploy primarily contributes to the following Sustainable Development Goals:
-
--   **SDG 13: Climate Action**: By providing tools for environmental issue detection and analysis, our project supports efforts to combat climate change and its impacts.
--   **SDG 11: Sustainable Cities and Communities**: Our image classification system can help identify urban environmental issues, contributing to more sustainable urban planning.
--   **SDG 15: Life on Land**: The project's ability to detect issues like deforestation and soil degradation supports the protection of terrestrial ecosystems.
-
-**Evidence**:
-
--   The CNN model classifies environmental issues such as deforestation, air pollution, and soil degradation.
--   The LLM component provides context and summaries related to these environmental issues.
-
-**Areas for Improvement**:
-
--   Expand the range of environmental issues detected to cover more SDGs.
--   Develop specific use cases demonstrating the project's impact on SDG targets.
-
-### 2. Use of Approved Open License
-
-**Status: Compliant**
-
-Model_deploy is released under the GNU Affero General Public License v3.0 (AGPL-3.0), which is an approved open license.
-
-**Evidence**:
-
--   The LICENSE file in the root of our repository contains the full text of the AGPL-3.0 license.
--   The README.md file clearly states the project's license.
-
-**Areas for Improvement**:
-
--   Ensure all source code files include a brief license header.
--   Provide clear guidelines for contributors on licensing of submitted code.
-
-### 3. Clear Ownership
-
-**Status: Compliant**
-
-The project is clearly owned and maintained by MapAction.
-
-**Evidence**:
-
--   The project is hosted under the 223MapAction GitHub organization.
--   The README.md file and other documentation consistently reference MapAction.
-
-**Areas for Improvement**:
-
--   Include a CODEOWNERS file to clarify responsibility for different parts of the codebase.
--   Provide more information about MapAction and its mission in the project documentation.
-
-### 4. Platform Independence
-
-**Status: Largely Compliant**
-
-Model_deploy is designed to be platform-independent, utilizing technologies that can be deployed across various environments.
-
-**Evidence**:
-
--   Use of Docker for containerization ensures consistency across different platforms.
--   The core technologies (Python, FastAPI, Celery) are platform-independent.
--   Deployment instructions are provided for different environments.
-
-**Areas for Improvement**:
-
--   Provide more detailed documentation on deploying to different cloud providers.
--   Ensure all dependencies are cross-platform compatible.
-
-### 5. Documentation
-
-**Status: Largely Compliant**
-
-Model_deploy provides comprehensive documentation covering various aspects of the project.
-
-**Evidence**:
-
--   Detailed README.md file covering project overview, features, and setup instructions.
--   Developer documentation available at https://223mapaction.github.io/map-action-ai-service/
--   Inline code comments explaining complex logic.
--   Clear contribution guidelines.
-
-**Areas for Improvement**:
-
--   Develop user documentation for non-technical users.
--   Create tutorials or guides for common use cases.
--   Ensure all API endpoints are fully documented.
-
-### 6. Mechanism for Extracting Data
-
-**Status: Compliant**
-
-The project provides clear mechanisms for accessing and extracting data.
-
-**Evidence**:
-
--   FastAPI endpoints for submitting images and retrieving predictions.
--   Database integration for storing and retrieving historical predictions.
--   Use of standard data formats (JSON) for API responses.
-
-**Areas for Improvement**:
-
--   Implement data export functionality for bulk data retrieval.
--   Provide documentation on data schemas and structures.
-
-### 7. Adherence to Privacy and Applicable Laws
-**Status: Compliant**
-
-Model_deploy operates under Map Action's published privacy policy and terms of service, which govern the collection and processing of data across the platform, including this component.
-
-**Evidence:**
-
-A privacy policy has been published and is publicly accessible at: https://map-action.com/politique-de-confidentialite
-It covers categories of data collected, purposes of processing, retention periods, data sharing practices, and user rights (access, rectification, deletion), including specific provisions for minors and for anonymous (unregistered) reporting.
-The processing operates under Mali's Loi N°2013-015 of 21 May 2013 on the protection of personal data.
-Processing activities implemented by Map Action are the subject of a preliminary authorization request filed with Mali's Data Protection Authority (APDP), registered under references DAU-2024-0034/APDP and DAU-2024-0035/APDP.
-Terms of Service, including an Acceptable Use Policy and published content-moderation response times, are available at: https://map-action.com/conditions-generales-utilisation
-Use of environment variables for sensitive information.
-Implementation of CORS middleware for API security.
-
-**Areas for Improvement:**
-
-Implement data anonymization techniques for stored predictions.
-Conduct a thorough legal review to ensure alignment with additional international frameworks (e.g., GDPR) where relevant to future regional expansion.
-
-### 8. Adherence to Standards & Best Practices
-
-**Status: Largely Compliant**
-
-Model_deploy follows many software development best practices and standards.
-
-**Evidence**:
-
--   Use of GitHub Actions for CI/CD.
--   Implementation of unit tests and code coverage reporting.
--   Modular code structure promoting maintainability.
--   Use of type hinting and docstrings for better code readability.
-
-**Areas for Improvement**:
-
--   Increase test coverage to at least 80%.
--   Implement static code analysis tools in the CI pipeline.
--   Adopt a consistent code style guide (e.g., Black for Python).
-
-### 9. Do No Harm Assessment
-
-**Status: Partially Compliant**
-
-While the project's focus on environmental issues aligns with principles of doing no harm, a formal assessment has not been conducted.
-
-**Evidence**:
-
--   The project aims to support environmental protection and sustainable development.
--   No obvious harmful applications of the technology have been identified.
-
-**Areas for Improvement**:
-
--   Conduct a formal "Do No Harm" assessment, considering potential misuse or unintended consequences of the technology.
--   Develop guidelines for ethical use of the Model_deploy system.
--   Implement mechanisms to monitor and prevent potential misuse of the platform.
-
-## Conclusion
-
-Model_deploy demonstrates strong alignment with many aspects of the Digital Public Goods Standard. The project is particularly strong in its relevance to SDGs, open licensing, and technical best practices. However, there are areas for improvement, particularly in privacy compliance and formal harm assessment.
-
-We are committed to addressing these gaps and continuously improving our alignment with the DPG Standard. We welcome community feedback and contributions to help us achieve full compliance and maximize our positive impact as a Digital Public Good.
+- **SDG 6, Clean water and sanitation:** reports of polluted water points, stagnant waste water and blocked drains.
+- **SDG 11, Sustainable cities and communities:** solid waste management and urban sanitation.
+- **SDG 3, Good health and well-being:** each report is analysed for the population and the health facilities exposed.
+- **SDG 13, Climate action:** flooding and other climate-related incidents are recorded and located, which helps identify recurring hotspots.
+
+The platform is deployed in Mali in support of the national environment and sanitation services.
+
+## 2. Use of an approved open licence
+
+All four repositories are released under the **GNU Affero General Public License v3.0 (AGPL-3.0)**, an
+OSI-approved licence. Each repository has a `LICENSE` file and states its licence in its README.
+
+## 3. Clear ownership
+
+Map Action is owned and maintained by **Kaicedra Consulting SAS** (Bamako, Mali), which publishes it under the
+[223MapAction](https://github.com/223MapAction) GitHub organisation. Contact: contact@map-action.com.
+
+## 4. Platform independence
+
+Map Action has **no mandatory closed dependency**. The core of the platform runs on open-source components
+only: Django, PostgreSQL, Redis, Celery, FastAPI, React with MapLibre GL and OpenStreetMap, React Native with
+Expo. Every component is packaged with Docker and runs on Linux, Windows or macOS.
+
+Our own deployment uses some third-party services. Each one is optional, or can be replaced by an open
+alternative through configuration only, with no change to the code:
+
+| Component | Service in our deployment | Without it / open alternative |
+|---|---|---|
+| Photo classification | Google Gemini API | `VISION_PROVIDER=openai_compatible`: any self-hosted open model (Qwen2.5-VL, Gemma 3, LLaVA via Ollama or vLLM). With no model, incidents are still recorded, classified as "other". See [vision-engine.md](https://github.com/223MapAction/map-action-ai-service/blob/main/docs/vision-engine.md). |
+| Chat assistant | DeepSeek API | `DEEPSEEK_API_URL`: any OpenAI-compatible server, including a self-hosted open model. Without it, only the assistant is unavailable. |
+| Satellite context | Google Earth Engine | `SATELLITE_PROVIDER=open`: Sentinel-2, ESA WorldCover and Copernicus DEM open data, no account needed; `none` disables it. See [satellite-source.md](https://github.com/223MapAction/map-action-ai-service/blob/main/docs/satellite-source.md). |
+| Google sign-in (mobile) | Clerk | Optional. Without a key, the button is hidden and email/password sign-in remains. |
+| Push notifications | Firebase Cloud Messaging | `EXPO_PUBLIC_FIREBASE_ENABLED=false`. Notifications remain in the app's notification list, served by the API. |
+| SMS verification codes | Orange Mali SMS API | Optional. Without it, SMS verification is disabled. |
+| Voice reporting (IVR) | Twilio (not used in our deployment) | Optional module, disabled by default. |
+| Base maps | OpenStreetMap (default); Mapbox optional | MapLibre GL with a configurable, self-hostable tile server. |
+| File storage | Supabase Storage (open source) | Local disk by default (`USE_SUPABASE_STORAGE=false`). |
+| Error monitoring | Sentry | Optional; disabled when `SENTRY_DSN` is empty. Personal data is removed before sending. |
+
+## 5. Documentation
+
+- API documentation site: https://223mapaction.github.io/map-action-api/
+- Analysis service documentation site: https://223mapaction.github.io/map-action-ai-service/
+- Interactive API reference (OpenAPI): https://api.map-action.com/MapApi/schema/swagger-ui/
+- Installation and configuration: the README of each repository, with a table of every environment variable.
+- Contribution guides: `CONTRIBUTING.md`.
+
+## 6. Mechanism for extracting data and content
+
+All data is available through the REST API in JSON, an open format. The API is described by an OpenAPI schema
+(https://api.map-action.com/MapApi/api/schema/). Access is controlled by role: an organisation reads the
+incidents within its area of responsibility. The database is PostgreSQL, which can be exported with standard
+open tools (`pg_dump`). Photos, videos and voice notes are stored as standard files (JPEG, PNG, MP4, M4A).
+
+## 7. Privacy and applicable laws
+
+**Privacy policy**, in French and English, version 1.2 of 13 December 2026:
+
+- https://map-action.com/confidentialite/
+- https://map-action.com/en/privacy/
+
+**Applicable law.** Processing follows Mali's Law No. 2013-015 of 21 May 2013 on the protection of personal data.
+The processing was the subject of requests for prior authorisation filed with Mali's Personal Data Protection
+Authority (APDP), references **DAU-2024-0034/APDP** (database) and **DAU-2024-0035/APDP** (Map Action application).
+
+**What the policy covers:**
+
+- the data collected, the purposes and the legal basis (consent and public-interest mission);
+- the retention period of each category of data;
+- the rights of access, correction and deletion, with a 30-day answer, and the right to complain to the APDP;
+- every technical service provider, the data each one receives and its country, including the transfers
+  outside Mali (France, United Kingdom, United States, China);
+- the automated analysis of photos: its results are decision aids that organisations can correct; no decision
+  about a person is made automatically and no user profiling takes place;
+- the protection of minors.
+
+**Privacy by design in the software:**
+
+- **Anonymous reporting:** a citizen can report an incident without an account; no identifying data is sent.
+- **Data minimisation:** the analysis services receive only the photo (classification), the coordinates (satellite,
+  maps, weather) or the incident context (assistant), never the identity of the person who reported.
+- **Access control:** permissions by role, checked by the API; the dashboard keeps nothing on disk.
+- **Logs:** passwords, tokens, emails, phone numbers and coordinates are masked; error reports are optional.
+- **Account deletion:** on request, reports are kept without any link to the person's identity.
+
+## 8. Adherence to standards and best practices
+
+- Automated test suites: pytest for the API and the analysis service, Vitest for the dashboard. The dashboard's
+  continuous integration runs its tests, linting (ESLint), dependency audit (`npm audit`) and build on every pull request.
+- REST API described with OpenAPI 3.
+- Open geospatial standards: WGS 84 coordinates, OpenStreetMap data, Cloud Optimized GeoTIFF and STAC for satellite data.
+- Containerised deployment with Docker.
+- Code of conduct, contribution guides and a security policy (`SECURITY.md`).
+
+## 9. Do no harm by design
+
+- **Data privacy and security:** see indicator 7.
+- **Inappropriate and illegal content:** the Terms of Use forbid it; reports can be flagged to abus@map-action.com
+  and are handled with priority, in particular any content involving children.
+- **Protection of minors:** the platform is not intended for people under 18; no image showing an identifiable
+  minor is ever released publicly.
+- **Protection of reporters:** anonymous reporting is available, and the identity of the person who reported is
+  never sent to the analysis services. Public images carry no data identifying their author.
+- **Reliability of automated analysis:** the AI results are presented as suggestions; the organisations handling
+  an incident make the decisions and can correct them.
