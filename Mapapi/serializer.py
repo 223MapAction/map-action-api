@@ -702,6 +702,10 @@ class NotificationSerializer(serializers.ModelSerializer):
     type = serializers.CharField(source='notif_type', read_only=True)
     title = serializers.CharField(read_only=True)
     incident_title = serializers.CharField(source='incident.title', read_only=True, default=None)
+    # Copie de `read` sous le nom lu par l'application mobile (versions publiées
+    # jusqu'à 1.0.9) : sans elle, l'app voit toutes les notifications comme non
+    # lues et la pastille de la cloche ne s'efface jamais.
+    is_read = serializers.BooleanField(source='read', read_only=True)
 
     class Meta:
         model = Notification
