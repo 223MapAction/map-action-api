@@ -590,6 +590,8 @@ EMAIL_USE_SSL = os.environ.get("EMAIL_USE_SSL", "False").lower() == "true"
 EMAIL_HOST_USER = os.environ.get("EMAIL_HOST_USER")
 EMAIL_HOST_PASSWORD = os.environ.get("EMAIL_HOST_PASSWORD")
 DEFAULT_FROM_EMAIL = os.environ.get("DEFAULT_FROM_EMAIL", "Map Action <contact@map-action.com>")
+# Nom annoncé au serveur d'e-mails. Vide = domaine de DEFAULT_FROM_EMAIL.
+EMAIL_HELO_NAME = os.environ.get("EMAIL_HELO_NAME", "")
 
 # Supabase storage configuration
 USE_SUPABASE_STORAGE = os.environ.get('USE_SUPABASE_STORAGE', 'False').lower() in ('true', '1', 't')

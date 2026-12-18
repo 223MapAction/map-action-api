@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.conf import settings
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
+from Mapapi.emails import html_en_texte
 
 from rest_framework.test import APITestCase
 from rest_framework import status
@@ -37,12 +37,12 @@ class PasswordResetViewTests(APITestCase):
     
     @patch('Mapapi.views.EmailMultiAlternatives')
     @patch('Mapapi.views.render_to_string')
-    @patch('Mapapi.views.strip_tags')
-    def test_request_password_reset(self, mock_strip_tags, mock_render, mock_email):
+    @patch('Mapapi.views.html_en_texte')
+    def test_request_password_reset(self, mock_html_en_texte, mock_render, mock_email):
         """Test requesting a password reset (lines 143-145)"""
         # Setup mocks
         mock_render.return_value = 'HTML content'
-        mock_strip_tags.return_value = 'Text content'
+        mock_html_en_texte.return_value = 'Text content'
         mock_email_instance = MagicMock()
         mock_email.return_value = mock_email_instance
         

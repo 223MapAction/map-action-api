@@ -4,7 +4,6 @@ from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.mail import EmailMultiAlternatives
 from django.db.models import Q
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
 
 from rest_framework import status, generics
 from rest_framework.exceptions import ValidationError, NotFound, PermissionDenied
@@ -21,6 +20,7 @@ from drf_spectacular.utils import (
 )
 from drf_spectacular.types import OpenApiTypes
 
+from ..emails import html_en_texte
 from ..serializer import *
 from ..models import Collaboration, Incident, COLLAB_ROLE_LEADER
 from ..roles import is_super_admin
@@ -151,7 +151,7 @@ class MessageAPIListView(generics.CreateAPIView):
                 subject, from_email, to = '[MAP ACTION] - Nouveau Message', settings.EMAIL_HOST_USER, elu.email
                 html_content = render_to_string('mail_message_elu.html', {'prenom': elu.first_name,
                                                                           'nom': elu.last_name})  # render with dynamic value#
-                text_content = strip_tags(html_content)  # Strip the html tag. So people can see the pure text at least.
+                text_content = html_en_texte(html_content)
                 msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
                 msg.attach_alternative(html_content, "text/html")
                 msg.send()

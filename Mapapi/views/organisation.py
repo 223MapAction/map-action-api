@@ -519,7 +519,7 @@ class OrganisationMemberCreateView(APIView):
                     'organisation_name': org.name,
                 }
                 send_email.delay(
-                    subject='🌍 Bienvenue sur Map Action - Vos identifiants de connexion',
+                    subject='Bienvenue sur Map Action - Vos identifiants de connexion',
                     template_name='emails/agent_pin_email.html',
                     context=context,
                     to_email=member.email
@@ -691,7 +691,7 @@ class FieldAgentCreateView(APIView):
                 'organisation_name': org.name,
             }
             send_email.delay(
-                subject='🌍 Bienvenue sur Map Action - Vos identifiants de connexion',
+                subject='Bienvenue sur Map Action - Vos identifiants de connexion',
                 template_name='emails/agent_pin_email.html',
                 context=context,
                 to_email=member.email,
@@ -1080,7 +1080,7 @@ class StaffAccountCreateView(APIView):
                 'organisation_name': org.name,
             }
             send_email.delay(
-                subject=f'🌍 Bienvenue sur Map Action — Compte {ORG_ROLE_LABELS.get(org_role, org_role)}',
+                subject=f'Bienvenue sur Map Action — Compte {ORG_ROLE_LABELS.get(org_role, org_role)}',
                 template_name='emails/staff_account_email.html',
                 context=context,
                 to_email=member.email,

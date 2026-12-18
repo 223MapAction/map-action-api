@@ -8,7 +8,6 @@ from django.core.mail import EmailMultiAlternatives
 from django.db.models import Q, Prefetch, Count
 from django.template.loader import render_to_string
 from django.utils import timezone
-from django.utils.html import strip_tags
 
 from rest_framework import status, generics
 from rest_framework.permissions import IsAuthenticated
@@ -26,6 +25,7 @@ from drf_spectacular.utils import (
 from drf_spectacular.types import OpenApiTypes
 from rest_framework import serializers as drf_serializers
 
+from ..emails import html_en_texte, libelle_etat
 from ..serializer import *
 from ..models import (
     Collaboration, COLLAB_ROLE_LEADER, COLLAB_ROLE_CONTRIBUTOR, COLLAB_ROLE_OBSERVER,
@@ -341,7 +341,7 @@ class IncidentAPIView(generics.CreateAPIView):
                     subject, from_email, to = "[MAP ACTION] - Changement de statut d'incident", settings.EMAIL_HOST_USER, user.email
                     html_content = render_to_string('mail_incident_resolu.html', {
                         'incident': serializer.data['title']})
-                    text_content = strip_tags(
+                    text_content = html_en_texte(
                         html_content)
                     msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
                     msg.attach_alternative(html_content, "text/html")
@@ -352,7 +352,7 @@ class IncidentAPIView(generics.CreateAPIView):
                     subject, from_email, to = "[MAP ACTION] - Changement de statut d'incident", settings.EMAIL_HOST_USER, user.email
                     html_content = render_to_string('mail_incident_trait.html', {
                         'incident': serializer.data['title']})
-                    text_content = strip_tags(
+                    text_content = html_en_texte(
                         html_content)
                     msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
                     msg.attach_alternative(html_content, "text/html")
@@ -1011,7 +1011,7 @@ class IncidentAssignmentListCreateView(generics.ListCreateAPIView):
             'incident_zone': incident.zone or '',
             'incident_description': incident.description or '',
             'incident_category': category_name or '',
-            'incident_etat': incident.etat or '',
+            'incident_etat': libelle_etat(incident.etat),
             'deadline': assignment.deadline.strftime('%d/%m/%Y à %H:%M') if assignment.deadline else 'Non définie',
             'assigned_by_name': (
                 f"{assigned_by.first_name or ''} {assigned_by.last_name or ''}".strip()
@@ -1021,7 +1021,7 @@ class IncidentAssignmentListCreateView(generics.ListCreateAPIView):
         }
         try:
             send_email.delay(
-                subject="🎯 Nouvelle mission assignée - Map Action",
+                subject="Nouvelle mission assignée - Map Action",
                 template_name='emails/agent_assignment_email.html',
                 context=context,
                 to_email=agent.email,
@@ -3557,7 +3557,7 @@ class AgentRequestResetPinView(APIView):
             'reset_link': reset_link,
         }
         send_email.delay(
-            subject="🌍 Réinitialisation de votre code PIN - Map Action",
+            subject="Réinitialisation de votre code PIN - Map Action",
             template_name="emails/agent_pin_reset_email.html",
             context=context,
             to_email=user.email,

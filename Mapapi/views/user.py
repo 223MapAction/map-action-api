@@ -13,11 +13,11 @@ from django.db import transaction
 from django.template.loader import render_to_string
 from django.utils import timezone
 from django.utils.decorators import method_decorator
-from django.utils.html import strip_tags
 from django.views.decorators.csrf import csrf_exempt
 
 from rest_framework import status, generics, permissions
 from rest_framework.decorators import api_view, permission_classes
+from ..emails import html_en_texte
 from ..roles import is_super_admin, is_org_admin
 from ..models import ORG_ROLE_BUREAU, ORG_ROLE_FIELD
 from rest_framework.exceptions import ValidationError, NotFound
@@ -663,7 +663,7 @@ class PasswordResetRequestView(generics.CreateAPIView):
             from_email = 'Map Action <{}>'.format(settings.EMAIL_HOST_USER)  
             to = user_.email
             html_content = render_to_string('mail_pwd.html', {'code': code_})  # render with dynamic value#
-            text_content = strip_tags(html_content)  # Strip the html tag. So people can see the pure text at least.
+            text_content = html_en_texte(html_content)
             msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
             msg.attach_alternative(html_content, "text/html")
             msg.send()

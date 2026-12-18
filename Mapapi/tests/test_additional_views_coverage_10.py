@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.conf import settings
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
+from Mapapi.emails import html_en_texte
 from django.core.files.uploadedfile import SimpleUploadedFile
 
 from rest_framework.test import APITestCase
