@@ -2,7 +2,6 @@
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
 
 from rest_framework import status, generics
 from rest_framework.pagination import PageNumberPagination
@@ -15,6 +14,7 @@ from drf_spectacular.utils import (
 from drf_spectacular.types import OpenApiTypes
 from rest_framework import serializers
 
+from ..emails import html_en_texte
 from ..serializer import *
 from .common import CustomPageNumberPagination
 
@@ -82,7 +82,7 @@ class RapportAPIView(generics.CreateAPIView):
                     subject, from_email, to = 'Commande de rapport disponible', settings.EMAIL_HOST_USER, user.email
                     html_content = render_to_string('mail_commande_disp.html', {
                         'details': serializer.data['details']})
-                    text_content = strip_tags(
+                    text_content = html_en_texte(
                         html_content)
                     msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
                     msg.attach_alternative(html_content, "text/html")
@@ -96,7 +96,7 @@ class RapportAPIView(generics.CreateAPIView):
                     subject, from_email, to = 'Commande de rapport disponible', settings.EMAIL_HOST_USER, user.email
                     html_content = render_to_string('mail_commande_disp.html', {
                         'details': serializer.data['details']})
-                    text_content = strip_tags(
+                    text_content = html_en_texte(
                         html_content)
                     msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
                     msg.attach_alternative(html_content, "text/html")
@@ -152,7 +152,7 @@ class RapportAPIListView(generics.CreateAPIView):
             subject, from_email, to = '[MAP ACTION] - Nouvelle commande de rapport', settings.EMAIL_HOST_USER, user.email
             html_content = render_to_string('mail_rapport_admin.html',
                                             {'details': incident.title})  # render with dynamic value#
-            text_content = strip_tags(html_content)  # Strip the html tag. So people can see the pure text at least.
+            text_content = html_en_texte(html_content)
             msg = EmailMultiAlternatives(subject, text_content, from_email, list(admins))
             msg.attach_alternative(html_content, "text/html")
             msg.send()
@@ -249,7 +249,7 @@ class RapportOnZoneAPIView(generics.CreateAPIView):
                 admins = User.objects.filter(user_type="admin").values_list('email', flat=True)
                 subject, from_email = '[MAP ACTION] - Nouveau Rapport', settings.EMAIL_HOST_USER
                 html_content = render_to_string('mail_new_rapport.html')  # render with dynamic value#
-                text_content = strip_tags(html_content)  # Strip the html tag. So people can see the pure text at least.
+                text_content = html_en_texte(html_content)
                 msg = EmailMultiAlternatives(subject, text_content, from_email, list(admins))
                 msg.attach_alternative(html_content, "text/html")
                 msg.send()

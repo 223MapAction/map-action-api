@@ -4,7 +4,6 @@ import logging
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
 
 from rest_framework import status, generics
 from rest_framework.pagination import PageNumberPagination
@@ -20,6 +19,7 @@ from drf_spectacular.utils import (
 from drf_spectacular.types import OpenApiTypes
 from rest_framework import serializers
 
+from ..emails import html_en_texte
 from ..serializer import *
 from ..Send_mails import send_email
 from .common import CustomPageNumberPagination
@@ -86,7 +86,7 @@ class EluAPIListView(generics.CreateAPIView):
             subject, from_email, to = '[MAP ACTION] - Votre compte ÉLU', settings.EMAIL_HOST_USER, request.data["email"]
             html_content = render_to_string('mail_add_elu.html', {'email': request.data["email"],
                                                                   'password': password})  # render with dynamic value#
-            text_content = strip_tags(html_content)  # Strip the html tag. So people can see the pure text at least.
+            text_content = html_en_texte(html_content)
             msg = EmailMultiAlternatives(subject, text_content, from_email, [to])
             msg.attach_alternative(html_content, "text/html")
             msg.send()

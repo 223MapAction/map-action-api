@@ -2,7 +2,6 @@
 from django.conf import settings
 from django.core.mail import EmailMultiAlternatives
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
 
 from rest_framework import status, generics
 from rest_framework.response import Response
@@ -10,6 +9,7 @@ from rest_framework.response import Response
 from drf_spectacular.utils import extend_schema, extend_schema_view, OpenApiParameter, OpenApiResponse
 from drf_spectacular.types import OpenApiTypes
 
+from ..emails import html_en_texte
 from ..serializer import *
 from .common import CustomPageNumberPagination
 
@@ -123,7 +123,7 @@ class ContactAPIListView(generics.CreateAPIView):
 
             subject, from_email, to = '[MAP ACTION] - Nouveau Message', settings.EMAIL_HOST_USER, request.data["email"]
             html_content = render_to_string('mail_new_message.html')
-            text_content = strip_tags(html_content)
+            text_content = html_en_texte(html_content)
             msg = EmailMultiAlternatives(subject, text_content, from_email, list(admins))
             msg.attach_alternative(html_content, "text/html")
             msg.send()

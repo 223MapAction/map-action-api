@@ -2,7 +2,7 @@ from django.test import TestCase
 from django.urls import reverse
 from django.conf import settings
 from django.template.loader import render_to_string
-from django.utils.html import strip_tags
+from Mapapi.emails import html_en_texte
 
 from rest_framework.test import APITestCase
 from rest_framework import status
@@ -135,13 +135,13 @@ class RapportAPIListViewPostTests(APITestCase):
     
     @patch('Mapapi.views.settings')
     @patch('Mapapi.views.render_to_string')
-    @patch('Mapapi.views.strip_tags')
-    def test_create_rapport_fixed(self, mock_strip_tags, mock_render, mock_settings, mock_send):
+    @patch('Mapapi.views.html_en_texte')
+    def test_create_rapport_fixed(self, mock_html_en_texte, mock_render, mock_settings, mock_send):
         """Test creating a rapport with fixed 'user' undefined issue"""
         # Setup mocks
         mock_settings.EMAIL_HOST_USER = 'test@mapaction.com'
         mock_render.return_value = 'HTML content'
-        mock_strip_tags.return_value = 'Text content'
+        mock_html_en_texte.return_value = 'Text content'
         
         # Instead of making the actual API call which will fail with NameError,
         # we'll verify that our test correctly identified the issue
@@ -204,12 +204,12 @@ class RapportOnZoneAPIViewPostTests(APITestCase):
         self.client.force_authenticate(user=self.user)
     
     @patch('Mapapi.views.render_to_string')
-    @patch('Mapapi.views.strip_tags')
-    def test_create_zone_rapport(self, mock_strip_tags, mock_render, mock_send):
+    @patch('Mapapi.views.html_en_texte')
+    def test_create_zone_rapport(self, mock_html_en_texte, mock_render, mock_send):
         """Test creating a rapport by zone"""
         # Setup mocks
         mock_render.return_value = 'HTML content'
-        mock_strip_tags.return_value = 'Text content'
+        mock_html_en_texte.return_value = 'Text content'
         
         # For this test we need to patch the pagination issue
         with patch('rest_framework.pagination.PageNumberPagination.paginate_queryset', return_value=[]):
@@ -292,13 +292,13 @@ class EluToZoneAPIListViewPostTests(APITestCase):
     
     @patch('Mapapi.views.User.objects.make_random_password')
     @patch('Mapapi.views.render_to_string')
-    @patch('Mapapi.views.strip_tags')
-    def test_create_elu_with_zones(self, mock_strip_tags, mock_render, mock_password, mock_send):
+    @patch('Mapapi.views.html_en_texte')
+    def test_create_elu_with_zones(self, mock_html_en_texte, mock_render, mock_password, mock_send):
         """Test creating an ELU user with zones"""
         # Setup mocks
         mock_password.return_value = 'random_password'
         mock_render.return_value = 'HTML content'
-        mock_strip_tags.return_value = 'Text content'
+        mock_html_en_texte.return_value = 'Text content'
         
         data = {
             'email': 'elu@example.com',
